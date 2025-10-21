@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎁 Pair Me Gift - Gift Exchange Pair Generator</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <!-- jsPDF library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    /* ======= BASE STYLES ======= */
+    :root {
+      --primary: #6F00FF;
+      --secondary: #9D4EDD;
+      --accent: #FF6B6B;
+      --light: #F8F9FA;
+      --dark: #2D3047;
+      --success: #4CAF50;
+      --warning: #FF9800;
+      --error: #F44336;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--primary), var(--secondary) 70%, var(--light) 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: var(--light);
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    p {
+      opacity: 0.9;
+      margin-bottom: 20px;
+      text-align: center;
+      max-width: 600px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 700px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.8s ease;
+    }
+
+    .input-section {
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      padding: 15px;
+      resize: none;
+      font-size: 1rem;
+      color: var(--dark);
+      background-color: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease;
+    }
+
+    textarea:focus {
+      background-color: white;
+      box-shadow: 0 0 0 2px var(--secondary);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--secondary);
+      color: var(--light);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    button:hover {
+      background: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    button.secondary:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    button.success {
+      background: var(--success);
+    }
+
+    button.warning {
+      background: var(--warning);
+    }
+
+    .counter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .results {
+      margin-top: 25px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 15px;
+      animation: slideUp 0.6s ease;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .pair {
+      background: rgba(255, 255, 255, 0.2);
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 1.1rem;
+      color: var(--light);
+      animation: popIn 0.4s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pair-number {
+      background: var(--accent);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .pair-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pair-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .pair-actions button {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      min-width: auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px;
+      opacity: 0.7;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    .toast.error {
+      background: var(--error);
+    }
+
+    .toast.warning {
+      background: var(--warning);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(-50%) translateY(0); }
+      to { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    }
+
+    footer {
+      margin-top: 25px;
+      font-size: 0.9rem;
+      opacity: 0.7;
+      text-align: center;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+      
+      .pair {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .pair-actions {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1><i class="fa-solid fa-gift"></i> Pair Me Gift</h1>
+  <p>Enter names (one per line) and generate random gift exchange pairs. Supports odd numbers with special handling.</p>
+
+  <div class="container">
+    <div class="input-section">
+      <textarea id="names" placeholder="Enter names here...&#10;Example:&#10;Alice&#10;Bob&#10;Charlie&#10;Diana"></textarea>
+      <div class="counter">
+        <span id="nameCount">0 names entered</span>
+        <span id="pairCount">0 pairs will be generated</span>
+      </div>
+      <div class="controls">
+        <button onclick="generatePairs()" class="success">
+          <i class="fa-solid fa-shuffle"></i> Generate Pairs
+        </button>
+        <button onclick="addRandomNames()" class="secondary">
+          <i class="fa-solid fa-dice"></i> Add Random Names
+        </button>
+        <button onclick="clearAll()" class="warning">
+          <i class="fa-solid fa-trash"></i> Clear All
+        </button>
+      </div>
+    </div>
+    
+    <div id="results" class="results">
+      <div class="empty-state">
+        <i class="fa-solid fa-gift" style="font-size: 2rem; margin-bottom: 10px;"></i>
+        <p>Your gift pairs will appear here</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>💎 Designed by <b>Kremz</b> | Codex Tech Foundation</footer>
+
+  <script>
+    // Sample names for random generation
+    const sampleNames = [
+      "Alex", "Jordan", "Taylor", "Morgan", "Casey", "Riley", "Avery", "Quinn",
+      "Blake", "Hayden", "Peyton", "Dakota", "Skyler", "Rowan", "Charlie", "Emerson",
+      "Finley", "Sawyer", "Elliot", "River", "Phoenix", "Harper", "Sage", "Drew"
+    ];
+
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCounters();
+      document.getElementById('names').addEventListener('input', updateCounters);
+    });
+
+    // Update name and pair counters
+    function updateCounters() {
+      const input = document.getElementById('names').value.trim();
+      const names = input.split('\n').map(name => name.trim()).filter(Boolean);
+      const nameCount = names.length;
+      
+      document.getElementById('nameCount').textContent = `${nameCount} name${nameCount !== 1 ? 's' : ''} entered`;
+      document.getElementById('pairCount').textContent = `${Math.floor(nameCount/2)} pair${Math.floor(nameCount/2) !== 1 ? 's' : ''} will be generated`;
+    }
+
+    // Fisher-Yates shuffle algorithm
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Generate random pairs
+    function generatePairs() {
+      const input = document.getElementById('names').value.trim();
+      const names = input.split('\n').map(name => name.trim()).filter(Boolean);
+      
+      if (names.length < 2) {
+        showToast('Please enter at least 2 names', 'error');
+        return;
+      }
+
+      const shuffled = shuffle([...names]);
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+      
+      // Create results header
+      const header = document.createElement('div');
+      header.className = 'results-header';
+      header.innerHTML = `
+        <h3>Gift Exchange Pairs</h3>
+        <button onclick="exportToPDF()" class="success">
+          <i class="fa-solid fa-file-pdf"></i> Export PDF
+        </button>
+      `;
+      resultsDiv.appendChild(header);
+      
+      // Handle odd number of participants
+      let hasExtraPerson = false;
+      let extraPerson = '';
+      
+      if (shuffled.length % 2 !== 0) {
+        hasExtraPerson = true;
+        extraPerson = shuffled.pop();
+      }
+      
+      // Create pairs
+      for (let i = 0; i < shuffled.length; i += 2) {
+        const pair = document.createElement('div');
+        pair.className = 'pair';
+        pair.innerHTML = `
+          <div class="pair-number">${i/2 + 1}</div>
+          <div class="pair-content">
+            <i class="fa-solid fa-user"></i> ${shuffled[i]} 
+            <i class="fa-solid fa-gift" style="color: var(--accent);"></i> 
+            ${shuffled[i+1]} <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="pair-actions">
+            <button onclick="swapPair(this)" class="secondary" title="Swap pair">
+              <i class="fa-solid fa-arrows-left-right"></i>
+            </button>
+            <button onclick="regeneratePair(this)" class="secondary" title="Regenerate pair">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+        `;
+        resultsDiv.appendChild(pair);
+      }
+      
+      // Add extra person if needed
+      if (hasExtraPerson) {
+        const extraDiv = document.createElement('div');
+        extraDiv.className = 'pair';
+        extraDiv.innerHTML = `
+          <div class="pair-number" style="background: var(--warning);">Extra</div>
+          <div class="pair-content">
+            <i class="fa-solid fa-user"></i> ${extraPerson} 
+            <i class="fa-solid fa-star" style="color: var(--warning);"></i> 
+            Gets a special gift! <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="pair-actions">
+            <button onclick="addToRandomPair(this)" class="warning" title="Add to random pair">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        `;
+        resultsDiv.appendChild(extraDiv);
+      }
+      
+      showToast('Pairs generated successfully!', 'success');
+    }
+
+    // Swap a pair
+    function swapPair(button) {
+      const pair = button.closest('.pair');
+      const content = pair.querySelector('.pair-content');
+      const names = content.textContent.split('🎁').map(name => name.trim());
+      
+      if (names.length === 2) {
+        content.innerHTML = `
+          <i class="fa-solid fa-user"></i> ${names[1]} 
+          <i class="fa-solid fa-gift" style="color: var(--accent);"></i> 
+          ${names[0]} <i class="fa-solid fa-user"></i>
+        `;
+        showToast('Pair swapped!', 'success');
+      }
+    }
+
+    // Regenerate a specific pair
+    function regeneratePair(button) {
+      const pair = button.closest('.pair');
+      const allPairs = document.querySelectorAll('.pair');
+      const allNames = [];
+      
+      // Collect all names from pairs
+      allPairs.forEach(p => {
+        const content = p.querySelector('.pair-content');
+        const names = content.textContent.split('🎁').map(name => name.trim());
+        names.forEach(name => {
+          if (name && !name.includes('Gets a special gift')) {
+            allNames.push(name);
+          }
+        });
+      });
+      
+      // Remove the current pair names
+      const currentContent = pair.querySelector('.pair-content');
+      const currentNames = currentContent.textContent.split('🎁').map(name => name.trim());
+      currentNames.forEach(name => {
+        const index = allNames.indexOf(name);
+        if (index > -1) {
+          allNames.splice(index, 1);
+        }
+      });
+      
+      // If we have at least 2 names left, create a new pair
+      if (allNames.length >= 2) {
+        const shuffled = shuffle(allNames);
+        const newPair1 = shuffled[0];
+        const newPair2 = shuffled[1];
+        
+        currentContent.innerHTML = `
+          <i class="fa-solid fa-user"></i> ${newPair1} 
+          <i class="fa-solid fa-gift" style="color: var(--accent);"></i> 
+          ${newPair2} <i class="fa-solid fa-user"></i>
+        `;
+        
+        showToast('Pair regenerated!', 'success');
+      } else {
+        showToast('Not enough names to regenerate pair', 'warning');
+      }
+    }
+
+    // Add extra person to a random pair
+    function addToRandomPair(button) {
+      const extraPair = button.closest('.pair');
+      const extraName = extraPair.querySelector('.pair-content').textContent.split('Gets a special gift')[0].trim();
+      
+      const allPairs = document.querySelectorAll('.pair:not(:last-child)');
+      if (allPairs.length === 0) {
+        showToast('No pairs available to add to', 'error');
+        return;
+      }
+      
+      const randomPair = allPairs[Math.floor(Math.random() * allPairs.length)];
+      const pairContent = randomPair.querySelector('.pair-content');
+      const currentNames = pairContent.textContent.split('🎁').map(name => name.trim());
+      
+      // Create a group of three
+      pairContent.innerHTML = `
+        <i class="fa-solid fa-user"></i> ${currentNames[0]} 
+        <i class="fa-solid fa-gift" style="color: var(--accent);"></i> 
+        ${currentNames[1]} 
+        <i class="fa-solid fa-gift" style="color: var(--warning);"></i> 
+        ${extraName} <i class="fa-solid fa-user"></i>
+      `;
+      
+      // Remove the extra person row
+      extraPair.remove();
+      
+      showToast('Extra person added to a pair!', 'success');
+    }
+
+    // Add random names
+    function addRandomNames() {
+      const textarea = document.getElementById('names');
+      const currentNames = textarea.value.trim();
+      const randomCount = Math.floor(Math.random() * 5) + 3; // 3-7 random names
+      
+      const selectedNames = shuffle([...sampleNames]).slice(0, randomCount);
+      const newNames = selectedNames.join('\n');
+      
+      if (currentNames) {
+        textarea.value = currentNames + '\n' + newNames;
+      } else {
+        textarea.value = newNames;
+      }
+      
+      updateCounters();
+      showToast(`${randomCount} random names added!`, 'success');
+    }
+
+    // Clear all names
+    function clearAll() {
+      document.getElementById('names').value = '';
+      document.getElementById('results').innerHTML = `
+        <div class="empty-state">
+          <i class="fa-solid fa-gift" style="font-size: 2rem; margin-bottom: 10px;"></i>
+          <p>Your gift pairs will appear here</p>
+        </div>
+      `;
+      updateCounters();
+      showToast('All names cleared!', 'success');
+    }
+
+    // Export to PDF
+    function exportToPDF() {
+      const pairs = document.querySelectorAll('.pair');
+      if (pairs.length === 0) {
+        showToast('No pairs to export', 'warning');
+        return;
+      }
+      
+      // Initialize jsPDF
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      // Add title
+      doc.setFontSize(20);
+      doc.setTextColor(111, 0, 255); // Primary color
+      doc.text('Pair Me Gift - Gift Exchange Pairs', 105, 20, { align: 'center' });
+      
+      // Add date
+      doc.setFontSize(12);
+      doc.setTextColor(100, 100, 100);
+      doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 105, 30, { align: 'center' });
+      
+      // Prepare data for the table
+      const tableData = [];
+      pairs.forEach(pair => {
+        const number = pair.querySelector('.pair-number').textContent;
+        const content = pair.querySelector('.pair-content').textContent.trim();
+        
+        // Format the content for better readability
+        const formattedContent = content.replace(/\s+/g, ' ');
+        
+        tableData.push([number, formattedContent]);
+      });
+      
+      // Add table
+      doc.autoTable({
+        startY: 40,
+        head: [['Pair #', 'Gift Exchange Pair']],
+        body: tableData,
+        theme: 'grid',
+        styles: {
+          fontSize: 12,
+          cellPadding: 5,
+          textColor: [50, 50, 50]
+        },
+        headStyles: {
+          fillColor: [111, 0, 255], // Primary color
+          textColor: [255, 255, 255]
+        },
+        alternateRowStyles: {
+          fillColor: [240, 240, 255]
+        },
+        margin: { top: 40 }
+      });
+      
+      // Add footer
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(10);
+        doc.setTextColor(150, 150, 150);
+        doc.text('Generated by Pair Me Gift - Codex Tech Foundation', 105, doc.internal.pageSize.height - 10, { align: 'center' });
+      }
+      
+      // Save the PDF
+      doc.save('pair-me-gift-pairs.pdf');
+      showToast('PDF exported successfully!', 'success');
+    }
+
+    // Show toast notification
+    function showToast(message, type = 'success') {
+      // Remove existing toasts
+      const existingToasts = document.querySelectorAll('.toast');
+      existingToasts.forEach(toast => toast.remove());
+      
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <i class="fa-solid fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation' : 'exclamation-triangle'}"></i>
+        <span>${message}</span>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      // Remove toast after animation
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.parentNode.removeChild(toast);
+        }
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
